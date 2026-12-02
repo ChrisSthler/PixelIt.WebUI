@@ -543,6 +543,7 @@ export default new Vuex.Store({
         bmpsFromAPI: [],
         pixelCreatorPixel: {},
         telemetryData: '',
+        radarData: null,
         deviceUuid: null,
         userMapData: { coords: [] },
         statistics: {},
@@ -561,6 +562,7 @@ export default new Vuex.Store({
             state.socket.isConnected = false;
             state.animationLimits = null;
             state.galleryCapabilities = null;
+            state.radarData = null;
             clearInterval(pingInterval);
         },
         SOCKET_ONERROR(state, event) {
@@ -593,6 +595,10 @@ export default new Vuex.Store({
             // SystemInfo
             if (message.telemetry) {
                 addToTelemetryData(message.telemetry, state);
+            }
+            // LD2450 radar
+            if (message.radar) {
+                state.radarData = message.radar;
             }
             // Liveview
             if (message.liveview) {

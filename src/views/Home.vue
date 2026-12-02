@@ -40,6 +40,13 @@
 
                     <ListInfo v-if="sensorItems.length" :items="sensorItems" /><p v-else class="text--secondary mb-0">Waiting for sensor data…</p>
                 </v-card>
+                <v-card v-if="radar && radar.installed" class="ui-panel" elevation="2">
+                    <v-card-title>
+                        <h2>Presence radar</h2>
+                    </v-card-title>
+
+                    <RadarView :radar="radar" />
+                </v-card>
                 <v-card class="ui-panel" elevation="2">
                     <v-card-title>
                         <h2>Buttons</h2>
@@ -85,6 +92,7 @@ import ListInfo from '../components/ListInfo';
 import UserMap from '../components/UserMap';
 import ApiLoadError from '../components/ApiLoadError';
 import Liveview from '../components/Liveview';
+import RadarView from '../components/RadarView';
 
 export default {
     name: 'Home',
@@ -95,6 +103,7 @@ export default {
         ListInfo,
         UserMap,
         Liveview,
+        RadarView,
     },
     computed: {
         primarySystemItems() {
@@ -113,6 +122,9 @@ export default {
         },
         buttonItems() {
             return this.$store.state.buttonData;
+        },
+        radar() {
+            return this.$store.state.radarData;
         },
         log() {
             return this.$store.state.logData.join('\n');

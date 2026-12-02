@@ -42,6 +42,21 @@
                         <v-select :items="ldrDevices" v-model="config.ldrDevice" type="number" label="Lux sensor type" hint="Pick any value when using BH1750 or no lux sensor at all"></v-select>
                         <v-text-field v-model="config.ldrPulldown" type="number" label="Value of pulldown resistor for LDR" suffix="Ohm" hint="Enter any value when using BH1750 or no lux sensor at all" :rules="[rules.required]"></v-text-field>
                     </v-card>
+                    <v-card class="ui-panel" elevation="2">
+                        <v-card-title>
+                            <h2>mmWave presence radar (LD2450)</h2>
+                        </v-card-title>
+
+                        <v-card-text>Connect the HLK-LD2450 to 5 V and GND, and its TX pin to the RX pin selected here. The sensor's RX pin can stay unconnected. The radar reports up to three people within 6 m and ±60°.</v-card-text>
+                        <v-switch v-model="config.radarEnabled" label="LD2450 radar connected" dense hide-details></v-switch>
+                        <v-select :items="pinOptions" v-model="config.radarRXPin" label="RX pin (to sensor TX)" :disabled="!config.radarEnabled"></v-select>
+                        <v-select :items="radarBaudRates" v-model="config.radarBaud" label="Baud rate" :disabled="!config.radarEnabled" :hint="isESP8266 ? 'ESP8266 uses software serial: set the sensor to 115200 baud or lower (HLKRadarTool app) for reliable reception.' : 'Factory default of the sensor: 256000'" persistent-hint></v-select>
+                        <v-text-field v-model.number="config.radarHoldTime" type="number" label="Presence hold time" suffix="s" hint="Presence stays active this long after the last detection" :rules="[rules.required, rules.min0, rangeRule(0, 3600)]" :disabled="!config.radarEnabled"></v-text-field>
+                        <v-text-field v-model.number="config.radarMaxDistance" type="number" label="Maximum detection distance" suffix="mm" hint="Ignore targets further away. 0 = full range (6000 mm)" :rules="[rules.required, rules.min0, rangeRule(0, 8000)]" :disabled="!config.radarEnabled"></v-text-field>
+                        <v-text-field v-model.number="config.radarUpdateInterval" type="number" label="MQTT position update interval" suffix="s" hint="Presence changes are sent immediately. 0 = send positions only with presence changes" :rules="[rules.required, rules.min0, rangeRule(0, 3600)]" :disabled="!config.radarEnabled"></v-text-field>
+                        <v-switch v-model="config.radarSleepOnAbsence" label="Switch display off when nobody is present" dense hide-details :disabled="!config.radarEnabled"></v-switch>
+                        <v-text-field v-model.number="config.radarSleepDelay" type="number" label="Switch off after" suffix="s" hint="The display switches back on as soon as someone is detected" :rules="[rules.required, rangeRule(5, 65535)]" :disabled="!config.radarEnabled || !config.radarSleepOnAbsence"></v-text-field>
+                    </v-card>
                 </v-col>
                 <v-col cols="12" lg="4">
                     <v-card class="ui-panel" elevation="2">
@@ -119,6 +134,9 @@ export default {
         pinsESP8266() {
             return this.$store.state.pinsESP8266;
         },
+        radarBaudRates() {
+            return [9600, 19200, 38400, 57600, 115200, 230400, 256000, 460800].map(value => ({ text: String(value), value }));
+        },
         pinOptions() {
             if (this.config.isESP8266) return this.pinsESP8266;
             if (this.config.isESP32C3) return this.pinsESP32C3;
@@ -127,6 +145,9 @@ export default {
     },
     methods: {
         save() { this.saveDraftConfig(); },
+        rangeRule(min, max) {
+            return value => (Number(value) >= min && Number(value) <= max) || `Must be between ${min} and ${max}`;
+        },
     },
 };
 </script>
